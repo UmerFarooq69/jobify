@@ -88,7 +88,9 @@ function CandidateSidebar({ user, url }) {
             <div className="rounded-2xl bg-white shadow-md ring-1 ring-gray-100 px-3 py-3">
                 <div className="flex items-center gap-3">
                     <div className="h-12 w-12 rounded-xl flex-shrink-0 overflow-hidden flex items-center justify-center text-white font-bold text-lg" style={{ background: 'linear-gradient(135deg, #38009A, #9E0059)' }}>
-                        {user.first_name?.[0] ?? user.name?.[0] ?? 'U'}
+                        {profile.photo_path
+                            ? <img src={`/storage/${profile.photo_path}`} alt="" className="w-full h-full object-cover" />
+                            : (user.first_name?.[0] ?? user.name?.[0] ?? 'U')}
                     </div>
                     <div className="min-w-0">
                         <div className="text-sm font-semibold text-gray-900 truncate">{user.first_name ? `${user.first_name} ${user.last_name ?? ''}`.trim() : user.name}</div>
@@ -282,8 +284,8 @@ export default function JobifyLayout({ children, title = 'Dashboard', noPadding 
                     <div className="h-9 w-9 rounded-xl flex items-center justify-center text-xs font-bold text-white ring-2 ring-white overflow-hidden flex-shrink-0" style={{ background: 'linear-gradient(135deg, #38009A, #9E0059)' }}>
                         {isCompany && org?.logo
                             ? <img src={`/storage/${org.logo}`} alt="" className="w-full h-full object-cover" onError={e => { e.target.style.display = 'none'; }} />
-                            : !isCompany && !isAdmin && user.avatar
-                            ? <img src={`/storage/${user.avatar}`} alt="" className="w-full h-full object-cover" onError={e => { e.target.style.display = 'none'; }} />
+                            : !isCompany && !isAdmin && (user.candidate_profile?.photo_path ?? user.avatar)
+                            ? <img src={`/storage/${user.candidate_profile?.photo_path ?? user.avatar}`} alt="" className="w-full h-full object-cover" onError={e => { e.target.style.display = 'none'; }} />
                             : initials}
                     </div>
 
