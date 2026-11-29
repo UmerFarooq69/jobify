@@ -200,6 +200,7 @@ Route::middleware(['auth'])->prefix('candidate')->name('candidate.')->group(func
     Route::get('/profile', [CandidateController::class, 'profile'])->name('profile');
     Route::put('/profile', [CandidateController::class, 'updateProfile'])->name('profile.update');
     Route::post('/resume/upload', [CandidateController::class, 'uploadResume'])->name('resume.upload');
+    Route::post('/photo/upload', [CandidateController::class, 'uploadPhoto'])->name('photo.upload');
     Route::get('/applications', [CandidateController::class, 'applications'])->name('applications');
     Route::get('/saved-jobs', [CandidateController::class, 'savedJobs'])->name('saved-jobs');
     Route::post('/saved-jobs', [CandidateController::class, 'saveJob'])->name('saved-jobs.store');

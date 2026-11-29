@@ -205,6 +205,19 @@ class CandidateController extends Controller
         return back()->with('success','Resume uploaded.');
     }
 
+    // Upload profile photo
+    public function uploadPhoto(Request $request) {
+        $request->validate(['photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048']);
+        $profile = auth()->user()->candidateProfile;
+        if (!$profile) return back()->with('error', 'Profile not found.');
+        if ($profile->photo_path) {
+            \Storage::disk('public')->delete($profile->photo_path);
+        }
+        $path = $request->file('photo')->store('photos', 'public');
+        $profile->update(['photo_path' => $path]);
+        return back()->with('success', 'Photo updated.');
+    }
+
     private function calculateCompleteness(CandidateProfile $profile): int {
         $score = 0;
         if ($profile->headline)     $score += 20;
