@@ -9,7 +9,7 @@ class JobAiService
     {
         set_time_limit(120);
         $result = $this->llm->chatJson([
-            ['role' => 'system', 'content' => 'You are an HR specialist. Create a complete job posting from the prompt and return JSON with: title (string), summary (plain text, 2 sentences), description (plain text with sections separated by newlines, no HTML tags), requirements (plain text bullet points starting with - , no HTML tags), skills (array of strings), salary_min (integer), salary_max (integer), currency (string default QAR), employment_type (full_time/part_time/contract/freelance/internship), location (string). Do NOT use any HTML tags anywhere.'],
+            ['role' => 'system', 'content' => 'You are an HR specialist. Create a complete job posting from the prompt and return JSON with: title (string), summary (plain text, 2 sentences), description (plain text with sections separated by newlines, no HTML tags), requirements (plain text bullet points starting with - , no HTML tags), skills (array of strings), salary_min (integer), salary_max (integer), currency (string default PKR), employment_type (full_time/part_time/contract/freelance/internship), location (string default "Lahore, Pakistan"). Do NOT use any HTML tags anywhere.'],
             ['role' => 'user', 'content' => "Company: {$orgName}\nPrompt: {$prompt}"],
         ]);
 

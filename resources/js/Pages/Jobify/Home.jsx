@@ -43,10 +43,10 @@ const STATIC_EMPLOYERS = [
 ];
 
 const NEWS = [
-    { type: 'News',    date: '2d ago', title: 'New opportunities presented by top companies in Qatar',  location: 'Doha, Qatar', img: '/assets/images/home/news-1.png' },
-    { type: 'Article', date: '2d ago', title: 'Why working in Qatar is good for your career?',          location: 'Doha, Qatar', img: '/assets/images/home/news-2.png' },
-    { type: 'Event',   date: '2d ago', title: 'Companies hosting "Career Day" at Central Hall, Qatar',  location: 'Doha, Qatar', img: '/assets/images/home/news-3.png' },
-    { type: 'Article', date: '2d ago', title: 'Top companies to work with in Middle-East in 2025',      location: 'Doha, Qatar', img: '/assets/images/home/news-4.png' },
+    { type: 'News',    date: '2d ago', title: 'New opportunities presented by top companies in Pakistan',  location: 'Lahore, Pakistan', img: '/assets/images/home/news-1.png' },
+    { type: 'Article', date: '2d ago', title: 'Why working in Lahore is good for your career?',            location: 'Lahore, Pakistan', img: '/assets/images/home/news-2.png' },
+    { type: 'Event',   date: '2d ago', title: 'Companies hosting "Career Day" at Expo Centre, Lahore',     location: 'Lahore, Pakistan', img: '/assets/images/home/news-3.png' },
+    { type: 'Article', date: '2d ago', title: 'Top companies to work with in Pakistan in 2025',            location: 'Lahore, Pakistan', img: '/assets/images/home/news-4.png' },
 ];
 
 const JOURNEY_CARDS = [

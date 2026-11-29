@@ -7,8 +7,8 @@ import axios from 'axios';
 export default function CreateJob({ org, departments, jobTypes, functions: jobFunctions }) {
     const { data, setData, post, processing, errors } = useForm({
         title: '', summary: '', description: '', requirements: '',
-        skills: [], salary_min: '', salary_max: '', currency: 'QAR',
-        location: '', employment_type: 'full_time', visa_sponsorship: false,
+        skills: [], salary_min: '', salary_max: '', currency: 'PKR',
+        location: 'Lahore, Pakistan', employment_type: 'full_time', visa_sponsorship: false,
         urgent_hire: false, department_id: '', job_type_id: '', job_function_id: '',
     });
     const [skillInput, setSkillInput] = useState('');
@@ -74,7 +74,7 @@ export default function CreateJob({ org, departments, jobTypes, functions: jobFu
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
                             <input value={data.location} onChange={e => setData('location',e.target.value)}
-                                placeholder="e.g. Doha, Lahore" className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+                                placeholder="e.g. Lahore, Pakistan" className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300" />
                         </div>
                     </div>
 
@@ -93,7 +93,7 @@ export default function CreateJob({ org, departments, jobTypes, functions: jobFu
                             <label className="block text-sm font-medium text-gray-700 mb-1">Currency</label>
                             <select value={data.currency} onChange={e => setData('currency',e.target.value)}
                                 className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300">
-                                <option value="QAR">QAR</option><option value="USD">USD</option><option value="EUR">EUR</option>
+                                <option value="PKR">PKR</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="QAR">QAR</option>
                             </select>
                         </div>
                     </div>
