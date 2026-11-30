@@ -186,6 +186,7 @@ use App\Http\Controllers\Jobify\CompanyController as JobifyCompany;
 use App\Http\Controllers\Jobify\QAdminController;
 
 // Jobify Public
+Route::get('/about', fn() => inertia('Jobify/About'))->name('about');
 Route::get('/find-jobs-home', [JobifyHome::class, 'index'])->name('jobs.browse.home');
 Route::get('/find-jobs', [PublicJobsController::class, 'index'])->name('jobs.browse');
 Route::get('/find-jobs/{uuid}', [PublicJobsController::class, 'show'])->name('jobs.browse.show');

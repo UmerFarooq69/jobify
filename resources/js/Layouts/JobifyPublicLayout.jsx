@@ -25,9 +25,9 @@ function Navbar() {
                         <Link href="/find-jobs" className="rounded-full px-4 py-2 text-base font-medium text-[#0B001F] hover:bg-[#F2F3F6] transition">
                             Featured Jobs
                         </Link>
-                        <a href="#" className="rounded-full px-4 py-2 text-base font-medium text-[#0B001F] hover:bg-[#F2F3F6] transition">
+                        <Link href="/about" className="rounded-full px-4 py-2 text-base font-medium text-[#0B001F] hover:bg-[#F2F3F6] transition">
                             About
-                        </a>
+                        </Link>
                         <button onClick={() => setModal('employer')} className="rounded-full px-4 py-2 text-base font-medium text-[#0B001F] hover:bg-[#F2F3F6] transition">
                             Employers / Post Job
                         </button>
