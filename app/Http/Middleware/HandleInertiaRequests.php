@@ -3,7 +3,6 @@
 namespace App\Http\Middleware;
 
 use App\Models\JobRequisition;
-use App\Models\Organization;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -29,7 +28,7 @@ class HandleInertiaRequests extends Middleware
             'org' => function () use ($request) {
                 $user = $request->user();
                 if (!$user || !in_array($user->role_type, ['company_admin','company_hiring_manager','company_recruiter','company_viewer'])) return null;
-                return $user->organizations()->first(['id','name','industry','logo','verified','city','country','website']);
+                return $user->organizations()->first();
             },
             'suggestedJobs' => function () use ($request) {
                 $user = $request->user();
