@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Jobify;
 use App\Http\Controllers\Controller;
 use App\Models\JobRequisition;
 use App\Models\JobTaxonomy;
+use App\Services\MatchScoringService;
 use Inertia\Inertia;
 
 class PublicJobsController extends Controller
@@ -117,6 +118,17 @@ class PublicJobsController extends Controller
         $firstStage = $job->pipelineStages()->first();
         if ($firstStage) {
             $application->update(['pipeline_stage_id' => $firstStage->id, 'stage_entered_at' => now()]);
+        }
+
+        // Keyword-based CV scoring
+        try {
+            $result = app(MatchScoringService::class)->score($profile, $job);
+            $application->update([
+                'match_score'  => $result['score'],
+                'match_report' => $result,
+            ]);
+        } catch (\Throwable $e) {
+            // scoring is best-effort; don't block the application
         }
 
         return back()->with('success','Application submitted successfully!');
