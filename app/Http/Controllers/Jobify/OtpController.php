@@ -182,7 +182,7 @@ class OtpController extends Controller
         $csrf = csrf_token();
 
         if ($user->role_type === 'platform_admin' || $user->role === 'admin') {
-            $redirect = '/platform-admin/dashboard';
+            $redirect = '/platform-admin';
         } elseif ($user->role_type === 'company_admin') {
             $hasCompany = OrganizationUser::where('user_id', $user->id)->exists();
             $redirect   = $hasCompany ? '/employer/dashboard' : '/employer/setup';
