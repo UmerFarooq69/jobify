@@ -21,6 +21,9 @@ const I = {
     mail:    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5 flex-shrink-0"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>,
     heart:   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5 flex-shrink-0"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>,
     external:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5 flex-shrink-0"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>,
+    chat:    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5 flex-shrink-0"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>,
+    key:     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5 flex-shrink-0"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>,
+    help:    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5 flex-shrink-0"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
     logout:  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5 flex-shrink-0"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>,
     menu:    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>,
     tag:     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5 flex-shrink-0"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>,
@@ -40,11 +43,16 @@ const CANDIDATE_AI = [
     { label: 'Skill Gap',        icon: 'list',    href: '/candidate/skill-gap',        img: '/assets/images/icons/list.png'     },
     { label: 'Interview Prep',   icon: 'user',    href: '/candidate/interview-prep',   img: '/assets/images/icons/user.png'     },
 ];
-const EMPLOYER_NAV = [
+const EMPLOYER_MAIN_NAV = [
     { label: 'Dashboard',    icon: 'grid',      href: '/employer/dashboard' },
     { label: 'Job Listings', icon: 'briefcase', href: '/employer/jobs' },
+    { label: 'Candidates',   icon: 'team',      href: '/employer/candidates' },
     { label: 'Applications', icon: 'clip',      href: '/employer/applications' },
-    { label: 'Profile',      icon: 'building',  href: '/employer/profile' },
+    { label: 'Messages',     icon: 'chat',      href: '/employer/messages' },
+];
+const EMPLOYER_ACCOUNT_NAV = [
+    { label: 'Company profile', icon: 'building', href: '/employer/profile' },
+    { label: 'API Keys',        icon: 'key',      href: '/employer/api-keys' },
 ];
 const ADMIN_NAV = [
     { label: 'Dashboard',       icon: 'grid',    href: '/platform-admin',                section: null },
@@ -142,36 +150,68 @@ function CandidateSidebar({ user, url }) {
 function EmployerSidebar({ user, url, org }) {
     const isActive = (href) => url.startsWith(href);
     return (
-        <div className="space-y-3">
+        <div className="space-y-2.5 pb-4">
             {/* Company card */}
-            <div className="rounded-2xl bg-white shadow-md ring-1 ring-gray-100 px-4 py-4">
+            <div className="rounded-2xl bg-white shadow-sm ring-1 ring-gray-100 px-4 py-4">
                 <div className="flex items-center gap-3">
-                    <div className="h-12 w-12 rounded-full flex-shrink-0 overflow-hidden flex items-center justify-center font-bold text-xl" style={{ background: '#F5E6EE', color: '#9E0059' }}>
+                    <div className="h-11 w-11 rounded-xl flex-shrink-0 overflow-hidden flex items-center justify-center font-bold text-lg shadow-sm" style={{ background: '#F5E6EE', color: '#9E0059' }}>
                         {org?.logo ? <img src={`/storage/${org.logo}`} alt="" className="w-full h-full object-cover" /> : (org?.name?.[0] ?? 'C')}
                     </div>
                     <div className="min-w-0">
                         <div className="text-sm font-bold text-gray-900 truncate">{org?.name ?? 'Your Company'}</div>
-                        <div className="text-xs text-gray-500 truncate">{org?.industry ?? 'Employer'}</div>
-                        {org?.verified && <div className="flex items-center gap-1 mt-0.5"><span className="text-blue-600 text-[10px] font-semibold">✓ Verified</span></div>}
+                        <div className="text-xs text-gray-400 truncate lowercase">{(user.role_type ?? 'employer').replace('company_', '')}</div>
                     </div>
                 </div>
+                <div className="mt-3 flex items-center gap-1.5">
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5 text-blue-500 flex-shrink-0"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+                    <span className="text-xs font-semibold text-blue-600">Verified employer</span>
+                </div>
+                <div className="mt-0.5 text-[11px] text-gray-400 pl-5">Parent company workspace</div>
             </div>
 
-            {/* Nav card */}
-            <div className="rounded-2xl bg-white shadow-md px-2 py-2 space-y-0.5">
-                {EMPLOYER_NAV.map(item => (
+            {/* Main nav */}
+            <div className="rounded-2xl bg-white shadow-sm ring-1 ring-gray-100 px-2 py-2 space-y-0.5">
+                {EMPLOYER_MAIN_NAV.map(item => (
                     <NavLink key={item.href} {...item} active={isActive(item.href)}
                         activeClass="bg-[#EBE6F5] text-[#38009A]"
                         hoverClass="hover:bg-gray-50 hover:text-gray-900" />
                 ))}
             </div>
 
+            {/* Company Account section */}
+            <div className="rounded-2xl bg-white shadow-sm ring-1 ring-gray-100 px-2 py-2">
+                <div className="px-3 pt-1 pb-2 text-[10px] font-semibold uppercase tracking-wider text-gray-400">Company Account</div>
+                <div className="space-y-0.5">
+                    {EMPLOYER_ACCOUNT_NAV.map(item => (
+                        <NavLink key={item.href} {...item} active={isActive(item.href)}
+                            activeClass="bg-[#EBE6F5] text-[#38009A]"
+                            hoverClass="hover:bg-gray-50 hover:text-gray-900" />
+                    ))}
+                </div>
+            </div>
+
+            {/* Upgrade card */}
+            <div className="rounded-2xl px-4 py-4" style={{ background: 'linear-gradient(135deg, #38009A 0%, #9E0059 100%)' }}>
+                <div className="flex items-center gap-2 mb-1">
+                    <span className="text-lg">✨</span>
+                    <span className="text-sm font-bold text-white">Grow your hiring team</span>
+                </div>
+                <p className="text-[11px] text-purple-200 leading-relaxed mb-3">Unlock AI matching and more tools to find your next great hire.</p>
+                <button className="w-full rounded-full py-2 text-xs font-bold bg-white text-[#38009A] hover:bg-purple-50 transition-all shadow">
+                    Upgrade to Pro
+                </button>
+            </div>
+
             {/* Post Job CTA */}
-            <div className="rounded-2xl bg-white shadow-md ring-1 ring-gray-100 px-4 py-4">
-                <p className="text-xs text-gray-500 mb-3">Ready to find great talent?</p>
-                <Link href="/employer/jobs/create" className="block w-full rounded-full text-center py-2.5 text-sm font-semibold text-white transition hover:opacity-90" style={{ background: 'linear-gradient(135deg, #38009A, #9E0059)' }}>
-                    + Post a Job
-                </Link>
+            <Link href="/employer/jobs/create" className="flex items-center justify-center gap-2 w-full rounded-full py-2.5 text-sm font-semibold text-white transition hover:opacity-90" style={{ background: 'linear-gradient(135deg, #38009A, #9E0059)' }}>
+                + Post a Job
+            </Link>
+
+            {/* Help & support */}
+            <div className="border-t border-gray-200 pt-2 mt-1">
+                <button className="flex items-center gap-3 w-full rounded-xl px-3 py-2.5 text-sm text-gray-500 hover:bg-gray-100 hover:text-gray-900 transition-all">
+                    {I.help} <span>Help &amp; support</span>
+                </button>
             </div>
         </div>
     );
