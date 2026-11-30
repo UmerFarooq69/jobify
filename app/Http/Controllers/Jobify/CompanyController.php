@@ -12,6 +12,7 @@ use App\Models\PipelineAutomation;
 use App\Mail\CandidateStageChangedMail;
 use App\Mail\TeamStageNotificationMail;
 use App\Services\JobAiService;
+use App\Services\MatchScoringService;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -421,24 +422,26 @@ class CompanyController extends Controller
     public function aiRank(Request $request, JobAiService $ai, JobRequisition $job) {
         $org = $this->getOrg();
         abort_if($job->organization_id !== $org->id, 403);
+
+        $scorer       = app(MatchScoringService::class);
         $applications = $job->applications()->with('candidate')->get();
-        $candidates   = $applications->map(fn($a) => [
-            'id'       => $a->id,
-            'skills'   => $a->candidate->skills ?? [],
-            'headline' => $a->candidate->headline,
-            'experience'=> $a->candidate->experience ?? [],
-        ])->toArray();
-        $rankings = $ai->rankCandidates($candidates, ['title' => $job->title, 'skills' => $job->skills, 'description' => $job->description]);
-        foreach ($rankings as $r) {
-            CandidateApplication::where('id', $r['candidate_id'])->update([
-                'match_score'  => $r['score'],
-                'match_report' => [
-                    'summary'        => $r['reasoning']       ?? null,
-                    'matched_skills' => $r['matched_skills']  ?? [],
-                    'missing_skills' => $r['missing_skills']  ?? [],
-                ],
+        $rankings     = [];
+
+        foreach ($applications as $application) {
+            if (!$application->candidate) continue;
+            $result = $scorer->score($application->candidate, $job);
+            $application->update([
+                'match_score'  => $result['score'],
+                'match_report' => $result,
             ]);
+            $rankings[] = [
+                'candidate_id'   => $application->id,
+                'score'          => $result['score'],
+                'matched_skills' => $result['strengths'] ?? [],
+                'missing_skills' => $result['missing_skills'] ?? [],
+            ];
         }
+
         return response()->json(['rankings' => $rankings]);
     }
 
