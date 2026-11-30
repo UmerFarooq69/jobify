@@ -250,6 +250,10 @@ Route::middleware(['auth'])->prefix('employer')->name('employer.')->group(functi
     Route::post('/departments', [JobifyCompany::class, 'storeDepartment'])->name('departments.store');
     Route::delete('/departments/{dept}', [JobifyCompany::class, 'destroyDepartment'])->name('departments.destroy');
     Route::get('/team', [JobifyCompany::class, 'team'])->name('team');
+    Route::get('/candidates', [JobifyCompany::class, 'candidates'])->name('candidates');
+    Route::post('/candidates/add-to-pipeline', [JobifyCompany::class, 'addCandidateToPipeline'])->name('candidates.add-pipeline');
+    Route::get('/messages', [JobifyCompany::class, 'messages'])->name('messages');
+    Route::post('/messages', [JobifyCompany::class, 'sendMessage'])->name('messages.send');
 });
 
 // Jobify Admin

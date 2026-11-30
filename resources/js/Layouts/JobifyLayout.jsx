@@ -310,7 +310,9 @@ export default function JobifyLayout({ children, title = 'Dashboard', noPadding 
     const [toast, setToast]       = useState(null);
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [bellOpen, setBellOpen]   = useState(false);
-    const bellRef = useRef(null);
+    const [avatarOpen, setAvatarOpen] = useState(false);
+    const bellRef   = useRef(null);
+    const avatarRef = useRef(null);
 
     useEffect(() => {
         if (flash.success) { setToast({ type: 'success', msg: flash.success }); const t = setTimeout(() => setToast(null), 4000); return () => clearTimeout(t); }
@@ -320,6 +322,11 @@ export default function JobifyLayout({ children, title = 'Dashboard', noPadding 
     }, [flash.error]);
     useEffect(() => {
         const handler = (e) => { if (bellRef.current && !bellRef.current.contains(e.target)) setBellOpen(false); };
+        document.addEventListener('mousedown', handler);
+        return () => document.removeEventListener('mousedown', handler);
+    }, []);
+    useEffect(() => {
+        const handler = (e) => { if (avatarRef.current && !avatarRef.current.contains(e.target)) setAvatarOpen(false); };
         document.addEventListener('mousedown', handler);
         return () => document.removeEventListener('mousedown', handler);
     }, []);
@@ -336,16 +343,6 @@ export default function JobifyLayout({ children, title = 'Dashboard', noPadding 
             {isAdmin   && <AdminSidebar    url={url} />}
             {isCompany && !isAdmin && <EmployerSidebar  url={url} user={user} org={org} />}
             {!isAdmin  && !isCompany && <CandidateSidebar url={url} user={user} />}
-
-            {/* Footer links */}
-            <div className="mt-6 space-y-0.5 border-t border-gray-200 pt-4">
-                <Link href="/" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-gray-500 hover:bg-gray-100 hover:text-gray-900 transition-all">
-                    {I.external} <span>View site</span>
-                </Link>
-                <button onClick={handleLogout} className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-gray-500 hover:bg-red-50 hover:text-red-600 transition-all">
-                    {I.logout} <span>Sign out</span>
-                </button>
-            </div>
         </div>
     );
 
@@ -370,13 +367,26 @@ export default function JobifyLayout({ children, title = 'Dashboard', noPadding 
                         </button>
                     </div>
 
-                    {/* Avatar */}
-                    <div className="h-9 w-9 rounded-xl flex items-center justify-center text-xs font-bold text-white ring-2 ring-white overflow-hidden flex-shrink-0" style={{ background: 'linear-gradient(135deg, #38009A, #9E0059)' }}>
-                        {isCompany && org?.logo
-                            ? <img src={`/storage/${org.logo}`} alt="" className="w-full h-full object-cover" onError={e => { e.target.style.display = 'none'; }} />
-                            : !isCompany && !isAdmin && (user.candidate_profile?.photo_path ?? user.avatar)
-                            ? <img src={`/storage/${user.candidate_profile?.photo_path ?? user.avatar}`} alt="" className="w-full h-full object-cover" onError={e => { e.target.style.display = 'none'; }} />
-                            : initials}
+                    {/* Avatar + dropdown */}
+                    <div className="relative" ref={avatarRef}>
+                        <button onClick={() => setAvatarOpen(v => !v)} className="h-9 w-9 rounded-xl flex items-center justify-center text-xs font-bold text-white ring-2 ring-white overflow-hidden flex-shrink-0 focus:outline-none" style={{ background: 'linear-gradient(135deg, #38009A, #9E0059)' }}>
+                            {isCompany && org?.logo
+                                ? <img src={`/storage/${org.logo}`} alt="" className="w-full h-full object-cover" onError={e => { e.target.style.display = 'none'; }} />
+                                : !isCompany && !isAdmin && (user.candidate_profile?.photo_path ?? user.avatar)
+                                ? <img src={`/storage/${user.candidate_profile?.photo_path ?? user.avatar}`} alt="" className="w-full h-full object-cover" onError={e => { e.target.style.display = 'none'; }} />
+                                : initials}
+                        </button>
+                        {avatarOpen && (
+                            <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-xl ring-1 ring-gray-100 py-2 z-50">
+                                <div className="px-4 py-2 border-b border-gray-100">
+                                    <div className="text-xs font-semibold text-gray-800 truncate">{user.first_name ? `${user.first_name} ${user.last_name ?? ''}`.trim() : (user.name ?? '')}</div>
+                                    <div className="text-[11px] text-gray-400 truncate">{user.email}</div>
+                                </div>
+                                <button onClick={handleLogout} className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-600 hover:bg-red-50 hover:text-red-600 transition-all">
+                                    {I.logout} Sign out
+                                </button>
+                            </div>
+                        )}
                     </div>
 
                     {/* Hamburger mobile */}

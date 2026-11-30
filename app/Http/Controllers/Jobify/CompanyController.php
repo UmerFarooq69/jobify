@@ -13,6 +13,8 @@ use App\Mail\CandidateStageChangedMail;
 use App\Mail\TeamStageNotificationMail;
 use App\Services\JobAiService;
 use App\Services\MatchScoringService;
+use App\Models\EmployerMessage;
+use App\Models\CandidateProfile;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -443,6 +445,102 @@ class CompanyController extends Controller
         }
 
         return response()->json(['rankings' => $rankings]);
+    }
+
+    public function candidates(Request $request) {
+        $org = $this->getOrg();
+        $q = $request->input('q');
+        $candidates = CandidateProfile::with('user')
+            ->when($q, function($query) use ($q) {
+                $query->where(function($sub) use ($q) {
+                    $sub->whereHas('user', fn($u) => $u->where('first_name','like',"%{$q}%")
+                            ->orWhere('last_name','like',"%{$q}%")
+                            ->orWhere('email','like',"%{$q}%"))
+                        ->orWhere('headline','like',"%{$q}%")
+                        ->orWhereJsonContains('skills', $q);
+                });
+            })
+            ->where('onboarding_completed', true)
+            ->latest()->paginate(20)->withQueryString();
+
+        $jobs = $org->jobs()->where('status','active')->get(['id','title']);
+        $stages = PipelineStage::whereIn('job_requisition_id', $jobs->pluck('id'))->get(['id','name','job_requisition_id']);
+
+        return Inertia::render('Jobify/Company/Candidates', [
+            'candidates' => $candidates,
+            'filters'    => ['q' => $q],
+            'jobs'       => $jobs,
+            'stages'     => $stages,
+        ]);
+    }
+
+    public function addCandidateToPipeline(Request $request) {
+        $org     = $this->getOrg();
+        $job     = JobRequisition::where('id', $request->job_id)->where('organization_id', $org->id)->firstOrFail();
+        $profile = CandidateProfile::findOrFail($request->candidate_profile_id);
+        $stage   = PipelineStage::where('id', $request->stage_id)->where('job_requisition_id', $job->id)->firstOrFail();
+
+        if ($job->applications()->where('candidate_profile_id', $profile->id)->exists()) {
+            return back()->with('error', 'Candidate already in pipeline for this job.');
+        }
+
+        $job->applications()->create([
+            'uuid'                 => (string)\Illuminate\Support\Str::uuid(),
+            'candidate_profile_id' => $profile->id,
+            'pipeline_stage_id'    => $stage->id,
+            'status'               => 'applied',
+            'source'               => 'employer_added',
+            'applied_at'           => now(),
+            'stage_entered_at'     => now(),
+        ]);
+
+        return back()->with('success', 'Candidate added to pipeline.');
+    }
+
+    public function messages(Request $request) {
+        $org = $this->getOrg();
+        $candidateId = $request->input('candidate');
+
+        $threads = EmployerMessage::where('organization_id', $org->id)
+            ->with('candidate.user')
+            ->selectRaw('candidate_profile_id, MAX(created_at) as last_at, COUNT(*) as msg_count')
+            ->groupBy('candidate_profile_id')
+            ->orderByDesc('last_at')
+            ->get();
+
+        $activeThread = null;
+        $threadMessages = [];
+        if ($candidateId) {
+            $activeThread = CandidateProfile::with('user')->find($candidateId);
+            $threadMessages = EmployerMessage::where('organization_id', $org->id)
+                ->where('candidate_profile_id', $candidateId)
+                ->orderBy('created_at')
+                ->get();
+            EmployerMessage::where('organization_id', $org->id)
+                ->where('candidate_profile_id', $candidateId)
+                ->whereNull('read_at')
+                ->where('sender_type', 'candidate')
+                ->update(['read_at' => now()]);
+        }
+
+        return Inertia::render('Jobify/Company/Messages', [
+            'threads'        => $threads,
+            'activeThread'   => $activeThread,
+            'threadMessages' => $threadMessages,
+            'selectedId'     => $candidateId ? (int)$candidateId : null,
+        ]);
+    }
+
+    public function sendMessage(Request $request) {
+        $request->validate(['body' => 'required|string|max:2000', 'candidate_profile_id' => 'required|integer']);
+        $org = $this->getOrg();
+        EmployerMessage::create([
+            'organization_id'      => $org->id,
+            'candidate_profile_id' => $request->candidate_profile_id,
+            'sender_type'          => 'employer',
+            'body'                 => $request->body,
+        ]);
+        return back()->with('success', 'Message sent.');
     }
 
     protected function getOrg(): Organization {
