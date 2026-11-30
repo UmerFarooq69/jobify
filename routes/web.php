@@ -215,6 +215,8 @@ Route::middleware(['auth'])->prefix('candidate')->name('candidate.')->group(func
     Route::post('/interview-prep/generate', [CandidateController::class, 'interviewPrep'])->name('interview-prep.generate');
     Route::get('/resume-generator', [CandidateController::class, 'resumeGenerator'])->name('resume-generator');
     Route::post('/resume-generator/generate', [CandidateController::class, 'resumeGenerator'])->name('resume-generator.generate');
+    Route::get('/messages', [CandidateController::class, 'messages'])->name('messages');
+    Route::post('/messages', [CandidateController::class, 'sendMessage'])->name('messages.send');
 });
 
 // Jobify Company (auth required)

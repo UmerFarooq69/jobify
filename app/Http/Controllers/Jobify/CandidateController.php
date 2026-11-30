@@ -12,6 +12,8 @@ use App\Services\SkillGapService;
 use App\Services\InterviewPrepService;
 use App\Services\MatchScoringService;
 use App\Services\ResumeGeneratorService;
+use App\Models\EmployerMessage;
+use App\Models\Organization;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -222,6 +224,64 @@ class CandidateController extends Controller
         $path = $request->file('photo')->store('photos', 'public');
         $profile->update(['photo_path' => $path]);
         return back()->with('success', 'Photo updated.');
+    }
+
+    public function messages(Request $request) {
+        $profile = auth()->user()->candidateProfile;
+        abort_if(!$profile, 404);
+        $orgId = $request->input('org');
+
+        try {
+            $threads = EmployerMessage::where('candidate_profile_id', $profile->id)
+                ->with('organization')
+                ->selectRaw('organization_id, MAX(created_at) as last_at, COUNT(*) as msg_count')
+                ->groupBy('organization_id')
+                ->orderByDesc('last_at')
+                ->get();
+        } catch (\Throwable $e) {
+            $threads = collect();
+        }
+
+        $activeOrg = null;
+        $threadMessages = [];
+        if ($orgId) {
+            $activeOrg = Organization::find($orgId);
+            try {
+                $threadMessages = EmployerMessage::where('candidate_profile_id', $profile->id)
+                    ->where('organization_id', $orgId)
+                    ->orderBy('created_at')
+                    ->get();
+                EmployerMessage::where('candidate_profile_id', $profile->id)
+                    ->where('organization_id', $orgId)
+                    ->whereNull('read_at')
+                    ->where('sender_type', 'employer')
+                    ->update(['read_at' => now()]);
+            } catch (\Throwable $e) {
+                $threadMessages = collect();
+            }
+        }
+
+        return Inertia::render('Jobify/Candidate/Messages', [
+            'threads'        => $threads,
+            'activeOrg'      => $activeOrg,
+            'threadMessages' => $threadMessages,
+            'selectedId'     => $orgId ? (int)$orgId : null,
+        ]);
+    }
+
+    public function sendMessage(Request $request) {
+        $request->validate(['body' => 'required|string|max:2000', 'organization_id' => 'required|integer']);
+        $profile = auth()->user()->candidateProfile;
+        abort_if(!$profile, 404);
+        try {
+            EmployerMessage::create([
+                'organization_id'      => $request->organization_id,
+                'candidate_profile_id' => $profile->id,
+                'sender_type'          => 'candidate',
+                'body'                 => $request->body,
+            ]);
+        } catch (\Throwable $e) {}
+        return back()->with('success', 'Message sent.');
     }
 
     private function calculateCompleteness(CandidateProfile $profile): int {

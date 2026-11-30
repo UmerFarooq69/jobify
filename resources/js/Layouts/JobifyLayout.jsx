@@ -36,6 +36,7 @@ const CANDIDATE_MAIN = [
     { label: 'My Applications', icon: 'clip',     href: '/candidate/applications' },
     { label: 'Saved Jobs',      icon: 'bookmark', href: '/candidate/saved-jobs' },
     { label: 'Job Alerts',      icon: 'bell',     href: '/candidate/alerts' },
+    { label: 'Messages',        icon: 'chat',     href: '/candidate/messages' },
 ];
 const CANDIDATE_AI = [
     { label: 'Resume Generator', icon: 'file',    href: '/candidate/resume-generator', img: '/assets/images/icons/li_files.png' },
@@ -369,12 +370,14 @@ export default function JobifyLayout({ children, title = 'Dashboard', noPadding 
 
                     {/* Avatar + dropdown */}
                     <div className="relative" ref={avatarRef}>
-                        <button onClick={() => setAvatarOpen(v => !v)} className="h-9 w-9 rounded-xl flex items-center justify-center text-xs font-bold text-white ring-2 ring-white overflow-hidden flex-shrink-0 focus:outline-none" style={{ background: 'linear-gradient(135deg, #38009A, #9E0059)' }}>
-                            {isCompany && org?.logo
-                                ? <img src={`/storage/${org.logo}`} alt="" className="w-full h-full object-cover" onError={e => { e.target.style.display = 'none'; }} />
-                                : !isCompany && !isAdmin && (user.candidate_profile?.photo_path ?? user.avatar)
-                                ? <img src={`/storage/${user.candidate_profile?.photo_path ?? user.avatar}`} alt="" className="w-full h-full object-cover" onError={e => { e.target.style.display = 'none'; }} />
-                                : initials}
+                        <button onClick={() => setAvatarOpen(v => !v)} className="relative h-9 w-9 rounded-xl flex items-center justify-center text-xs font-bold text-white ring-2 ring-white overflow-hidden flex-shrink-0 focus:outline-none" style={{ background: 'linear-gradient(135deg, #38009A, #9E0059)' }}>
+                            <span className="select-none">{initials}</span>
+                            {isCompany && org?.logo && (
+                                <img src={`/storage/${org.logo}`} alt="" className="absolute inset-0 w-full h-full object-cover" onError={e => e.target.remove()} />
+                            )}
+                            {!isCompany && !isAdmin && (user.candidate_profile?.photo_path ?? user.avatar) && (
+                                <img src={`/storage/${user.candidate_profile?.photo_path ?? user.avatar}`} alt="" className="absolute inset-0 w-full h-full object-cover" onError={e => e.target.remove()} />
+                            )}
                         </button>
                         {avatarOpen && (
                             <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-xl ring-1 ring-gray-100 py-2 z-50">
