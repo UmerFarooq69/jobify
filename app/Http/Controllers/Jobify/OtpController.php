@@ -41,21 +41,21 @@ class OtpController extends Controller
         Log::info(">>> OTP for {$identifier} ({$request->role}): {$code}");
 
         if ($type === 'email') {
-            $apiKey = env('RESEND_API_KEY');
-            if ($apiKey) {
+            $brevoKey = env('BREVO_API_KEY');
+            if ($brevoKey) {
                 try {
-                    $res = Http::withToken($apiKey)
-                        ->post('https://api.resend.com/emails', [
-                            'from'    => config('mail.from.address', 'onboarding@resend.dev'),
-                            'to'      => [$identifier],
-                            'subject' => 'Your Jobify OTP Code',
-                            'text'    => "Your Jobify verification code is: {$code}\n\nThis code expires in 10 minutes.",
+                    $res = Http::withHeaders(['api-key' => $brevoKey])
+                        ->post('https://api.brevo.com/v3/smtp/email', [
+                            'sender'      => ['name' => 'Jobify', 'email' => 'c5cee2001@smtp-brevo.com'],
+                            'to'          => [['email' => $identifier]],
+                            'subject'     => 'Your Jobify OTP Code',
+                            'textContent' => "Your Jobify verification code is: {$code}\n\nThis code expires in 10 minutes.",
                         ]);
                     if (! $res->successful()) {
-                        Log::warning("Resend API error for {$identifier}: " . $res->body());
+                        Log::warning("Brevo API error for {$identifier}: " . $res->body());
                     }
                 } catch (\Throwable $e) {
-                    Log::warning("Resend HTTP failed for {$identifier}: " . $e->getMessage());
+                    Log::warning("Brevo HTTP failed for {$identifier}: " . $e->getMessage());
                 }
             } else {
                 try {
