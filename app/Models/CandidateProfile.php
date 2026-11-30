@@ -3,8 +3,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 class CandidateProfile extends Model {
-    protected $fillable = ['uuid','user_id','headline','summary','skills','experience','education','certifications','preferences','completeness_score','onboarding_completed','identity_status','identity_rejection_reason','identity_doc_front','identity_doc_back','photo_path','resume_path'];
-    protected $casts = ['skills'=>'array','experience'=>'array','education'=>'array','certifications'=>'array','preferences'=>'array','onboarding_completed'=>'boolean'];
+    protected $fillable = ['uuid','user_id','headline','summary','skills','experience','education','certifications','preferences','completeness_score','onboarding_completed','identity_status','identity_rejection_reason','identity_doc_front','identity_doc_back','photo_path','resume_path','nationality','country','city','gender','marital_status','visa_status','languages'];
+    protected $casts = ['skills'=>'array','experience'=>'array','education'=>'array','certifications'=>'array','preferences'=>'array','languages'=>'array','onboarding_completed'=>'boolean'];
 
     public function user() { return $this->belongsTo(User::class); }
     public function resumes() { return $this->hasMany(Resume::class); }

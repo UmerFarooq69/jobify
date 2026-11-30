@@ -1,6 +1,6 @@
 import JobifyLayout from '../../../Layouts/JobifyLayout';
-import { router, useForm } from '@inertiajs/react';
-import { useState, useCallback } from 'react';
+import { router, useForm, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 
 const BRAND  = '#9E0059';
 const PURPLE = '#38009A';
@@ -77,16 +77,36 @@ function getScore(data, resumes) {
     return Math.min(s, 100);
 }
 
+const NATIONALITIES = ['Pakistani','American','British','Canadian','Indian','Australian','German','French','Emirati','Saudi','Other'];
+const COUNTRIES     = ['Pakistan','United States','United Kingdom','Canada','India','Australia','Germany','France','UAE','Saudi Arabia','Other'];
+const GENDERS       = ['Male','Female','Prefer not to say'];
+const MARITAL       = ['Single','Married','Divorced','Widowed'];
+const VISA_STATUSES = ['Citizen','Permanent Resident','Work Visa','Student Visa','Other'];
+const LANGUAGES_LIST= ['English','Urdu','Arabic','French','German','Spanish','Chinese','Hindi','Other'];
+
 // ── main ─────────────────────────────────────────────────────────────────
 export default function CandidateProfile({ profile, resumes }) {
+    const { props } = usePage !== undefined ? { props: {} } : { props: {} };
+    const authUser = usePage().props.auth?.user ?? {};
     const { data, setData, put, processing } = useForm({
+        // User fields
+        first_name:     authUser.first_name ?? profile?.user?.first_name ?? '',
+        last_name:      authUser.last_name  ?? profile?.user?.last_name  ?? '',
+        phone:          authUser.phone      ?? profile?.user?.phone      ?? '',
+        // Profile fields
         headline:       profile?.headline       ?? '',
         summary:        profile?.summary        ?? '',
         skills:         profile?.skills         ?? [],
         experience:     profile?.experience     ?? [],
         education:      profile?.education      ?? [],
         certifications: profile?.certifications ?? [],
-        languages:      [],
+        languages:      profile?.languages      ?? [],
+        nationality:    profile?.nationality    ?? '',
+        country:        profile?.country        ?? '',
+        city:           profile?.city           ?? '',
+        gender:         profile?.gender         ?? '',
+        marital_status: profile?.marital_status ?? '',
+        visa_status:    profile?.visa_status    ?? '',
     });
 
     const [open, setOpen]           = useState({ personal: false, experience: false, education: false, skills: false, certifications: false, languages: false, resumes: false });
@@ -109,7 +129,7 @@ export default function CandidateProfile({ profile, resumes }) {
     const certificationsSummary= data.certifications.length ? data.certifications.map(c => c.name || 'Untitled').join(', ') : 'None added';
     const languagesSummary     = data.languages.length   ? data.languages.map(l => l.language || 'Untitled').join(', ') : 'None added';
     const resumesSummary       = (resumes ?? []).length  ? `${resumes.length} file${resumes.length !== 1 ? 's' : ''}` : 'None uploaded';
-    const personalSummary      = [data.headline].filter(Boolean).join(' · ') || 'Not set';
+    const personalSummary      = [data.first_name, data.last_name, data.headline].filter(Boolean).join(' · ') || 'Not set';
 
     function saveProfile() {
         put('/candidate/profile', { onSuccess: () => { setSaved(true); setTimeout(() => setSaved(false), 3000); } });
@@ -177,8 +197,8 @@ export default function CandidateProfile({ profile, resumes }) {
             .then(res => { if (res.ok) router.reload({ only: ['profile'] }); });
     }
 
-    const initials = (profile?.headline || 'U').slice(0, 1).toUpperCase();
-    const userName = profile?.user?.name ?? 'User';
+    const fullName = [data.first_name, data.last_name].filter(Boolean).join(' ') || authUser.name || 'User';
+    const initials = fullName.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
     const photoUrl = profile?.photo_path ? `/storage/${profile.photo_path}` : null;
 
     return (
@@ -200,7 +220,7 @@ export default function CandidateProfile({ profile, resumes }) {
                             </div>
                         </label>
                         <div className="flex-1 min-w-0">
-                            <h1 className="text-lg font-bold text-gray-900">{userName}</h1>
+                            <h1 className="text-lg font-bold text-gray-900">{fullName}</h1>
                             {data.headline && <p className="text-sm text-gray-500 mt-0.5 truncate">{data.headline}</p>}
                         </div>
                         {/* Score ring */}
@@ -245,12 +265,97 @@ export default function CandidateProfile({ profile, resumes }) {
                         onToggle={() => toggle('personal')} />
                     <SectionBody open={open.personal}>
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            {/* Name */}
+                            <div>
+                                <label className="block text-xs font-medium text-gray-600 mb-1">First Name *</label>
+                                <input value={data.first_name} onChange={e => setData('first_name', e.target.value)}
+                                    placeholder="e.g. Alex" className={inputCls(false)} />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-medium text-gray-600 mb-1">Last Name *</label>
+                                <input value={data.last_name} onChange={e => setData('last_name', e.target.value)}
+                                    placeholder="e.g. Morgan" className={inputCls(false)} />
+                            </div>
+                            {/* Phone */}
+                            <div>
+                                <label className="block text-xs font-medium text-gray-600 mb-1">Phone *</label>
+                                <input value={data.phone} onChange={e => setData('phone', e.target.value)}
+                                    placeholder="+92 300 0000000" className={inputCls(false)} />
+                            </div>
+                            {/* City */}
+                            <div>
+                                <label className="block text-xs font-medium text-gray-600 mb-1">City</label>
+                                <input value={data.city} onChange={e => setData('city', e.target.value)}
+                                    placeholder="e.g. Lahore" className={inputCls(false)} />
+                            </div>
+                            {/* Nationality */}
+                            <div>
+                                <label className="block text-xs font-medium text-gray-600 mb-1">Nationality</label>
+                                <select value={data.nationality} onChange={e => setData('nationality', e.target.value)} className={inputCls(false)}>
+                                    <option value="">Select nationality</option>
+                                    {NATIONALITIES.map(n => <option key={n} value={n}>{n}</option>)}
+                                </select>
+                            </div>
+                            {/* Country */}
+                            <div>
+                                <label className="block text-xs font-medium text-gray-600 mb-1">Country</label>
+                                <select value={data.country} onChange={e => setData('country', e.target.value)} className={inputCls(false)}>
+                                    <option value="">Select country</option>
+                                    {COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}
+                                </select>
+                            </div>
+                            {/* Gender */}
+                            <div>
+                                <label className="block text-xs font-medium text-gray-600 mb-1">Gender <span className="text-gray-400">(optional)</span></label>
+                                <select value={data.gender} onChange={e => setData('gender', e.target.value)} className={inputCls(false)}>
+                                    <option value="">Select gender</option>
+                                    {GENDERS.map(g => <option key={g} value={g}>{g}</option>)}
+                                </select>
+                            </div>
+                            {/* Marital Status */}
+                            <div>
+                                <label className="block text-xs font-medium text-gray-600 mb-1">Marital Status</label>
+                                <select value={data.marital_status} onChange={e => setData('marital_status', e.target.value)} className={inputCls(false)}>
+                                    <option value="">Select status</option>
+                                    {MARITAL.map(m => <option key={m} value={m}>{m}</option>)}
+                                </select>
+                            </div>
+                            {/* Visa Status */}
+                            <div>
+                                <label className="block text-xs font-medium text-gray-600 mb-1">Visa Status</label>
+                                <select value={data.visa_status} onChange={e => setData('visa_status', e.target.value)} className={inputCls(false)}>
+                                    <option value="">Select visa status</option>
+                                    {VISA_STATUSES.map(v => <option key={v} value={v}>{v}</option>)}
+                                </select>
+                            </div>
+                            {/* Languages */}
+                            <div>
+                                <label className="block text-xs font-medium text-gray-600 mb-1">Languages</label>
+                                <div className="flex flex-wrap gap-2 mb-2">
+                                    {(data.languages ?? []).map((lang, i) => (
+                                        <span key={i} className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium"
+                                            style={{ background: '#FEF0F5', color: BRAND }}>
+                                            {lang}
+                                            <button type="button" onClick={() => setData('languages', data.languages.filter((_,idx) => idx !== i))} className="hover:opacity-60">
+                                                <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                            </button>
+                                        </span>
+                                    ))}
+                                </div>
+                                <select onChange={e => { const v = e.target.value; if (v && !(data.languages ?? []).includes(v)) setData('languages', [...(data.languages ?? []), v]); e.target.value = ''; }}
+                                    className={inputCls(false)}>
+                                    <option value="">+ Add language</option>
+                                    {LANGUAGES_LIST.map(l => <option key={l} value={l}>{l}</option>)}
+                                </select>
+                            </div>
+                            {/* Headline */}
                             <div className="sm:col-span-2">
                                 <label className="block text-xs font-medium text-gray-600 mb-1">Professional Headline</label>
                                 <input value={data.headline} onChange={e => setData('headline', e.target.value)}
                                     placeholder="e.g. Senior Laravel Developer | 5 Years Experience"
                                     className={inputCls(false)} />
                             </div>
+                            {/* Summary */}
                             <div className="sm:col-span-2">
                                 <label className="block text-xs font-medium text-gray-600 mb-1">Professional Summary</label>
                                 <textarea value={data.summary} onChange={e => setData('summary', e.target.value)}

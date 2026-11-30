@@ -94,9 +94,15 @@ class CandidateController extends Controller
     }
 
     public function updateProfile(Request $request) {
-        $profile = auth()->user()->candidateProfile;
+        $user = auth()->user();
+        $profile = $user->candidateProfile;
         abort_if(!$profile, 404);
-        $profile->update($request->only(['headline','summary','skills','experience','education','certifications','preferences']));
+
+        // Update user personal fields
+        $user->update($request->only(['first_name','last_name','phone']));
+
+        // Update profile fields
+        $profile->update($request->only(['headline','summary','skills','experience','education','certifications','preferences','nationality','country','city','gender','marital_status','visa_status','languages']));
         $profile->update(['completeness_score' => $this->calculateCompleteness($profile->fresh())]);
         return back()->with('success','Profile updated.');
     }

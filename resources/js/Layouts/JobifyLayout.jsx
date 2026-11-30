@@ -211,6 +211,56 @@ function AdminSidebar({ url }) {
     );
 }
 
+// ── Candidate Right Sidebar ───────────────────────────────────────────────────
+const TIPS = [
+    { tip: 'Keep your resume up-to-date to get more interview calls and leave a better impression on hiring managers.', cta: 'Update Resume', href: '/candidate/profile' },
+    { tip: 'Adding a professional photo increases profile views by 3×. Upload yours from the profile page.', cta: 'Go to Profile', href: '/candidate/profile' },
+    { tip: 'Set up job alerts so you never miss a role that matches your skills.', cta: 'Set Alerts', href: '/candidate/alerts' },
+    { tip: 'Complete your profile to 100% — employers are more likely to shortlist complete profiles.', cta: 'Complete Profile', href: '/candidate/profile' },
+];
+
+function CandidateRightSidebar({ suggestedJobs }) {
+    const tip = TIPS[new Date().getDate() % TIPS.length];
+    return (
+        <aside className="hidden xl:block w-[260px] flex-shrink-0 sticky top-[60px] h-[calc(100vh-60px)] overflow-y-auto py-6 pr-4 space-y-4">
+
+            {/* Suggested Jobs */}
+            {suggestedJobs.length > 0 && (
+                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+                    <h3 className="text-sm font-semibold text-gray-800 mb-3">Suggested Jobs</h3>
+                    <div className="space-y-3">
+                        {suggestedJobs.map(job => (
+                            <Link key={job.uuid} href={`/find-jobs/${job.uuid}`}
+                                className="block rounded-xl border border-gray-100 p-3 hover:border-purple-200 hover:bg-purple-50/30 transition-all group">
+                                <p className="text-xs font-semibold text-gray-800 group-hover:text-[#38009A] leading-snug">{job.title}</p>
+                                {job.location && <p className="text-[11px] text-gray-400 mt-0.5">{job.location}</p>}
+                                {job.type && (
+                                    <span className="inline-block mt-1.5 text-[10px] font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">
+                                        {job.type.replace('_', ' ')}
+                                    </span>
+                                )}
+                            </Link>
+                        ))}
+                    </div>
+                    <Link href="/find-jobs" className="block mt-3 text-xs font-semibold text-center transition hover:opacity-70" style={{ color: '#9E0059' }}>
+                        View all matches →
+                    </Link>
+                </div>
+            )}
+
+            {/* Tip of the Day */}
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+                <h3 className="text-sm font-semibold text-gray-800 mb-2">Tip of the Day</h3>
+                <p className="text-xs text-gray-500 leading-relaxed mb-3">{tip.tip}</p>
+                <Link href={tip.href}
+                    className="text-xs font-semibold transition hover:opacity-70" style={{ color: '#9E0059' }}>
+                    {tip.cta} →
+                </Link>
+            </div>
+        </aside>
+    );
+}
+
 // ── Main Layout ───────────────────────────────────────────────────────────────
 export default function JobifyLayout({ children, title = 'Dashboard', noPadding = false }) {
     const { url, props } = usePage();
@@ -319,6 +369,11 @@ export default function JobifyLayout({ children, title = 'Dashboard', noPadding 
                     <main className={`flex-1 min-w-0 min-h-[calc(100vh-60px)]${noPadding ? '' : ' p-6'}`}>
                         {children}
                     </main>
+
+                    {/* Right sidebar — candidates only */}
+                    {!isAdmin && !isCompany && (
+                        <CandidateRightSidebar suggestedJobs={props.suggestedJobs ?? []} />
+                    )}
                 </div>
             </div>
 
