@@ -46,7 +46,7 @@ class OtpController extends Controller
                 try {
                     $res = Http::withHeaders(['api-key' => $brevoKey])
                         ->post('https://api.brevo.com/v3/smtp/email', [
-                            'sender'      => ['name' => 'Jobify', 'email' => 'c5cee2001@smtp-brevo.com'],
+                            'sender'      => ['name' => 'Jobify', 'email' => 'umer99976@gmail.com'],
                             'to'          => [['email' => $identifier]],
                             'subject'     => 'Your Jobify OTP Code',
                             'textContent' => "Your Jobify verification code is: {$code}\n\nThis code expires in 10 minutes.",
