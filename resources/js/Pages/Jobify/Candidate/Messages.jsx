@@ -41,7 +41,7 @@ export default function CandidateMessages({ threads, activeOrg, threadMessages, 
                     {threads.map(t => (
                         <Link key={t.organization_id}
                             href={`/candidate/messages?org=${t.organization_id}`}
-                            className={`flex items-center gap-3 px-4 py-3 border-b border-gray-50 hover:bg-gray-50 transition ${selectedId === t.organization_id ? 'bg-purple-50' : ''}`}>
+                            className={`flex items-center gap-3 px-4 py-3 border-b border-gray-50 hover:bg-gray-50 transition ${String(selectedId) === String(t.organization_id) ? 'bg-purple-50' : ''}`}>
                             <div className="h-9 w-9 rounded-xl flex-shrink-0 overflow-hidden flex items-center justify-center font-bold text-white text-xs flex-shrink-0" style={{ background: 'linear-gradient(135deg,#38009A,#9E0059)' }}>
                                 {t.organization?.logo
                                     ? <img src={`/storage/${t.organization.logo}`} className="w-full h-full object-cover" alt="" onError={e => e.target.remove()} />

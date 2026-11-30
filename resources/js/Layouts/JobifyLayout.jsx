@@ -335,7 +335,9 @@ export default function JobifyLayout({ children, title = 'Dashboard', noPadding 
     const isAdmin   = user.role === 'admin' || user.role_type === 'platform_admin';
     const isCompany = ['company_admin','company_hiring_manager','company_recruiter','company_viewer'].includes(user.role_type);
     const mainBg    = isAdmin ? '#F0EFF5' : '#F2F3F6';
-    const initials  = (user.first_name ? `${user.first_name} ${user.last_name ?? ''}` : (user.name ?? 'U')).split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+    const initials  = isCompany
+        ? (org?.name ?? user.first_name ?? user.name ?? 'C').split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase()
+        : (user.first_name ? `${user.first_name} ${user.last_name ?? ''}` : (user.name ?? user.email ?? 'U')).split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
 
     function handleLogout(e) { e.preventDefault(); router.post('/logout'); }
 

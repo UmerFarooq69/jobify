@@ -48,7 +48,7 @@ export default function Messages({ threads, activeThread, threadMessages, select
                     {threads.map(t => (
                         <Link key={t.candidate_profile_id}
                             href={`/employer/messages?candidate=${t.candidate_profile_id}`}
-                            className={`flex items-center gap-3 px-4 py-3 border-b border-gray-50 hover:bg-gray-50 transition ${selectedId === t.candidate_profile_id ? 'bg-purple-50' : ''}`}>
+                            className={`flex items-center gap-3 px-4 py-3 border-b border-gray-50 hover:bg-gray-50 transition ${String(selectedId) === String(t.candidate_profile_id) ? 'bg-purple-50' : ''}`}>
                             <div className="h-9 w-9 rounded-xl flex-shrink-0 overflow-hidden flex items-center justify-center font-bold text-white text-xs" style={{ background: 'linear-gradient(135deg,#38009A,#9E0059)' }}>
                                 {t.candidate?.photo_path
                                     ? <img src={`/storage/${t.candidate.photo_path}`} className="w-full h-full object-cover" alt="" />
