@@ -463,7 +463,7 @@ class CompanyController extends Controller
             ->where('onboarding_completed', true)
             ->latest()->paginate(20)->withQueryString();
 
-        $jobs = $org->jobs()->where('status','active')->get(['id','title']);
+        $jobs = $org->jobRequisitions()->where('status','active')->get(['id','title']);
         $stages = PipelineStage::whereIn('job_requisition_id', $jobs->pluck('id'))->get(['id','name','job_requisition_id']);
 
         return Inertia::render('Jobify/Company/Candidates', [
@@ -501,12 +501,16 @@ class CompanyController extends Controller
         $org = $this->getOrg();
         $candidateId = $request->input('candidate');
 
-        $threads = EmployerMessage::where('organization_id', $org->id)
-            ->with('candidate.user')
-            ->selectRaw('candidate_profile_id, MAX(created_at) as last_at, COUNT(*) as msg_count')
-            ->groupBy('candidate_profile_id')
-            ->orderByDesc('last_at')
-            ->get();
+        try {
+            $threads = EmployerMessage::where('organization_id', $org->id)
+                ->with('candidate.user')
+                ->selectRaw('candidate_profile_id, MAX(created_at) as last_at, COUNT(*) as msg_count')
+                ->groupBy('candidate_profile_id')
+                ->orderByDesc('last_at')
+                ->get();
+        } catch (\Throwable $e) {
+            $threads = collect();
+        }
 
         $activeThread = null;
         $threadMessages = [];

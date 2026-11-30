@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 
 const PALETTE = ['#9E0059','#38009A','#0D9488','#F97316','#6366F1','#059669'];
 function avatarColor(str) {
@@ -380,7 +380,13 @@ export default function ReviewApplication({ application, stages, org }) {
 
                 {/* Fixed bottom action bar */}
                 {application.status !== 'rejected' && (
-                    <div className="flex h-[60px] shrink-0 items-center justify-end gap-3 border-t border-gray-200 bg-white px-5">
+                    <div className="flex h-[60px] shrink-0 items-center justify-between gap-3 border-t border-gray-200 bg-white px-5">
+                        <Link href={`/employer/messages?candidate=${application.candidate_profile_id}`}
+                            className="rounded-lg border border-purple-200 px-4 py-2 text-sm font-semibold text-[#38009A] hover:bg-purple-50 transition flex items-center gap-1.5">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-4 h-4"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            Message
+                        </Link>
+                        <div className="flex items-center gap-3">
                         <button onClick={reject} disabled={rejecting}
                             className="rounded-lg border-2 border-red-300 px-5 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50 transition">
                             {rejecting ? 'Rejecting…' : 'Reject'}
@@ -398,6 +404,7 @@ export default function ReviewApplication({ application, stages, org }) {
                         ) : (
                             <span className="rounded-lg bg-green-100 px-5 py-2 text-sm font-semibold text-green-700">Final Stage</span>
                         )}
+                        </div>
                     </div>
                 )}
                 {application.status === 'rejected' && (
