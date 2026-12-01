@@ -44,9 +44,6 @@ function Navbar() {
                             </Link>
                         ) : (
                             <>
-                                <button onClick={() => setModal('candidate')} className="rounded-full px-5 py-2.5 text-base font-medium text-[#0B001F] hover:bg-[#F2F3F6] transition">
-                                    Sign In
-                                </button>
                                 <button onClick={() => setModal('candidate')} className="rounded-full bg-[#9E0059] px-6 py-2.5 text-base font-medium text-white hover:bg-[#7a0044] transition">
                                     Sign Up / Login
                                 </button>
