@@ -53,7 +53,6 @@ const EMPLOYER_MAIN_NAV = [
 ];
 const EMPLOYER_ACCOUNT_NAV = [
     { label: 'Company profile', icon: 'building', href: '/employer/profile' },
-    { label: 'API Keys',        icon: 'key',      href: '/employer/api-keys' },
 ];
 const ADMIN_NAV = [
     { label: 'Dashboard',       icon: 'grid',    href: '/platform-admin',                section: null },

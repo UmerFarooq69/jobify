@@ -269,18 +269,59 @@ class CompanyController extends Controller
         $automations = PipelineAutomation::where('stage_id', $stage->id)->where('is_active', true)->get();
         if ($automations->isEmpty()) return;
 
-        $candidateEmail = $application->candidate?->user?->email;
-        $orgEmails      = $application->job?->organization?->users()->pluck('email')->filter()->all() ?? [];
+        $candidateEmail  = $application->candidate?->user?->email;
+        $candidateName   = $application->candidate?->user?->first_name ?? 'there';
+        $jobTitle        = $application->job?->title ?? 'your application';
+        $orgName         = $application->job?->organization?->name ?? 'Jobify';
+        $orgEmails       = $application->job?->organization?->users()->pluck('email')->filter()->values()->all() ?? [];
+        $brevoKey        = env('BREVO_API_KEY');
 
         foreach ($automations as $automation) {
             try {
-                match ($automation->action_type) {
-                    'send_email', 'schedule_interview', 'request_assessment' =>
-                        $candidateEmail ? Mail::to($candidateEmail)->send(new CandidateStageChangedMail($application, $automation, $stage->name)) : null,
-                    'notify_team' =>
-                        $orgEmails ? Mail::to($orgEmails)->send(new TeamStageNotificationMail($application, $automation, $stage->name)) : null,
-                    default => null,
-                };
+                $config = $automation->action_config ?? [];
+
+                if (in_array($automation->action_type, ['send_email','schedule_interview','request_assessment']) && $candidateEmail) {
+                    $subject = !empty($config['subject'])
+                        ? str_replace(['{{job_title}}','{{stage_name}}'], [$jobTitle, $stage->name], $config['subject'])
+                        : match($automation->action_type) {
+                            'schedule_interview' => "Interview Invitation — {$jobTitle}",
+                            'request_assessment' => "Assessment Request — {$jobTitle}",
+                            default              => "Application Update — {$jobTitle}",
+                        };
+
+                    $customBody = !empty($config['body']) ? "<div style='background:#F9FAFB;border-left:3px solid #38009A;padding:14px 18px;border-radius:0 8px 8px 0;color:#374151;font-size:14px;line-height:1.6;margin:20px 0'>" . e($config['body']) . "</div>" : match($automation->action_type) {
+                        'schedule_interview' => "<p>Our team will be in touch shortly with interview details. Please keep an eye on your inbox.</p>",
+                        'request_assessment' => "<p>As part of the next step, we'd like you to complete an assessment. Our team will send you the details shortly.</p>",
+                        default              => "<p>We appreciate your patience and will keep you informed of any further updates.</p>",
+                    };
+
+                    $html = "<!DOCTYPE html><html><head><meta charset='utf-8'><style>body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0;padding:0}.container{max-width:560px;margin:40px auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)}.header{background:linear-gradient(135deg,#38009A,#9E0059);padding:32px 36px}.header h1{color:#fff;margin:0;font-size:20px;font-weight:700}.header p{color:rgba(255,255,255,.7);margin:6px 0 0;font-size:14px}.body{padding:32px 36px}.stage-badge{display:inline-block;background:#EBE6F5;color:#38009A;padding:4px 14px;border-radius:999px;font-size:13px;font-weight:600;margin:0 0 20px}.footer{padding:20px 36px;border-top:1px solid #E5E7EB;color:#9CA3AF;font-size:12px}</style></head><body><div class='container'><div class='header'><h1>Application Update</h1><p>{$orgName}</p></div><div class='body'><div class='stage-badge'>{$stage->name}</div><p>Hi {$candidateName},</p><p>Your application for <strong>{$jobTitle}</strong> has been updated. You have progressed to the <strong>{$stage->name}</strong> stage.</p>{$customBody}</div><div class='footer'>This email was sent automatically by the Jobify hiring platform.</div></div></body></html>";
+
+                    if ($brevoKey) {
+                        \Illuminate\Support\Facades\Http::withHeaders(['api-key' => $brevoKey])
+                            ->post('https://api.brevo.com/v3/smtp/email', [
+                                'sender'      => ['name' => 'Jobify', 'email' => 'umer99976@gmail.com'],
+                                'to'          => [['email' => $candidateEmail]],
+                                'subject'     => $subject,
+                                'htmlContent' => $html,
+                            ]);
+                    }
+                } elseif ($automation->action_type === 'notify_team' && $orgEmails) {
+                    $subject = "Pipeline Update: {$candidateName} moved to {$stage->name} — {$jobTitle}";
+                    $html = "<!DOCTYPE html><html><body style='font-family:Arial,sans-serif;background:#f4f4f4;padding:40px 0'><div style='max-width:560px;margin:0 auto;background:#fff;border-radius:12px;padding:32px 36px;box-shadow:0 2px 8px rgba(0,0,0,.08)'><h2 style='color:#38009A;margin-top:0'>Pipeline Stage Update</h2><p><strong>{$candidateName}</strong> has been moved to the <strong>{$stage->name}</strong> stage for <strong>{$jobTitle}</strong>.</p>" . (!empty($config['body']) ? "<p>" . e($config['body']) . "</p>" : "") . "<p style='color:#9CA3AF;font-size:12px'>Jobify hiring platform</p></div></body></html>";
+
+                    if ($brevoKey) {
+                        foreach ($orgEmails as $email) {
+                            \Illuminate\Support\Facades\Http::withHeaders(['api-key' => $brevoKey])
+                                ->post('https://api.brevo.com/v3/smtp/email', [
+                                    'sender'      => ['name' => 'Jobify', 'email' => 'umer99976@gmail.com'],
+                                    'to'          => [['email' => $email]],
+                                    'subject'     => $subject,
+                                    'htmlContent' => $html,
+                                ]);
+                        }
+                    }
+                }
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::warning("Automation mail failed for automation {$automation->id}: " . $e->getMessage());
             }
