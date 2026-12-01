@@ -84,13 +84,6 @@ export default function About() {
                 </div>
             </section>
 
-            {/* ── Full-width image ──────────────────────────────── */}
-            <section className="w-full">
-                <div className="h-[420px] overflow-hidden border-y border-gray-200">
-                    <img src="/assets/images/others/news-3.png" alt="Jobify team" className="w-full h-full object-cover" />
-                </div>
-            </section>
-
             {/* ── Stats ─────────────────────────────────────────── */}
             <section className="py-16 bg-white border-b border-gray-100">
                 <div className="max-w-5xl mx-auto px-6">
