@@ -50,9 +50,9 @@ const VALUES = [
 ];
 
 const TEAM = [
-    { name: 'Umer Farooq',   role: 'Founder & Lead Developer',  img: null },
-    { name: 'Team Member',   role: 'UI/UX Designer',             img: null },
-    { name: 'Team Member',   role: 'Backend Engineer',           img: null },
+    { name: 'Umer Farooq',   role: 'Founder & Lead Developer',  img: '/assets/images/others/team-1.jpg' },
+    { name: 'Team Member',   role: 'UI/UX Designer',             img: '/assets/images/others/team-2.jpg' },
+    { name: 'Team Member',   role: 'Backend Engineer',           img: '/assets/images/others/team-3.jpg' },
 ];
 
 export default function About() {
@@ -181,11 +181,8 @@ export default function About() {
                     <div className="grid md:grid-cols-3 gap-8">
                         {TEAM.map((member, i) => (
                             <div key={i} className="text-center">
-                                {/* Photo placeholder */}
-                                <div className="w-28 h-28 rounded-2xl bg-gray-200 mx-auto mb-5 flex items-center justify-center border border-gray-200">
-                                    <svg className="w-8 h-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                                    </svg>
+                                <div className="w-28 h-28 rounded-2xl mx-auto mb-5 overflow-hidden border border-gray-200">
+                                    <img src={member.img} alt={member.name} className="w-full h-full object-cover" />
                                 </div>
                                 <h3 className="font-semibold text-gray-900">{member.name}</h3>
                                 <p className="text-sm text-gray-500 mt-1">{member.role}</p>
