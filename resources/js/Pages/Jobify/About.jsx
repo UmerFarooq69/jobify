@@ -84,15 +84,10 @@ export default function About() {
                 </div>
             </section>
 
-            {/* ── Full-width image placeholder ─────────────────── */}
+            {/* ── Full-width image ──────────────────────────────── */}
             <section className="w-full">
-                <div className="h-[420px] bg-gray-100 flex items-center justify-center border-y border-gray-200">
-                    <div className="text-center text-gray-400">
-                        <svg className="w-12 h-12 mx-auto mb-3 opacity-40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M13.5 12h.008v.008H13.5V12zm0 0H12m1.5 0a1.5 1.5 0 10-3 0 1.5 1.5 0 003 0zM3 20.25h18A2.25 2.25 0 0023.25 18V6A2.25 2.25 0 0021 3.75H3A2.25 2.25 0 00.75 6v12A2.25 2.25 0 003 20.25z" />
-                        </svg>
-                        <p className="text-sm font-medium">Add your team / office photo here</p>
-                    </div>
+                <div className="h-[420px] overflow-hidden border-y border-gray-200">
+                    <img src="/assets/images/others/news-3.png" alt="Jobify team" className="w-full h-full object-cover" />
                 </div>
             </section>
 
